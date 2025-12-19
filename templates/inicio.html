@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% for post in posts %}
+<div class="insta-card">
+
+    <!-- HEADER -->
+    <div class="insta-header">
+        {{ post.author.username }}
+        <span class="text-muted fw-normal">· {{ post.created_at|date:"d M Y" }}</span>
+    </div>
+
+    <!-- IMAGEN -->
+    {% if post.image %}
+        <img src="{{ post.image.url }}">
+    {% endif %}
+
+    <!-- CONTENIDO -->
+    <div class="insta-content">
+        <strong>{{ post.title }}</strong><br>
+        {{ post.content }}
+    </div>
+
+    <!-- ACCIONES -->
+    <div class="insta-actions">
+
+        {% if user.is_authenticated %}
+
+        <form method="post" action="{% url 'comentar' post.slug %}">
+            {% csrf_token %}
+            <textarea name="content" class="form-control mb-2" rows="2"
+                      placeholder="Agregá un comentario..."></textarea>
+            <button class="btn btn-sm btn-outline-primary">💬 Comentar</button>
+        </form>
+
+        <form method="post" action="{% url 'denunciar' post.slug %}" class="mt-2">
+            {% csrf_token %}
+            <input name="reason" class="form-control mb-1" placeholder="Motivo de denuncia">
+            <button class="btn btn-sm btn-outline-warning">🚩 Denunciar</button>
+        </form>
+
+        {% endif %}
+
+        {% if user == post.author or user.is_staff %}
+            <a href="{% url 'eliminar_post' post.slug %}" class="btn btn-sm btn-outline-danger mt-2">
+                🗑 Eliminar
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+{% empty %}
+<p class="text-center text-muted">No hay publicaciones todavía</p>
+{% endfor %}
+
+{% endblock %}

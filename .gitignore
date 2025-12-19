@@ -1,0 +1,8 @@
+entorno/
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+.vscode/
+.DS_Store
+staticfiles/
